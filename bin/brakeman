@@ -2,6 +2,4 @@
 require "rubygems"
 require "bundler/setup"
 
-ARGV.unshift("--ensure-latest", "3")
-
 load Gem.bin_path("brakeman", "brakeman")
