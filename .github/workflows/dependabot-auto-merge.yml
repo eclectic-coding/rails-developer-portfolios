@@ -1,4 +1,4 @@
-name: Auto-merge Dependabot PRs
+name: Dependabot auto-merge
 
 on: pull_request
 
@@ -7,9 +7,10 @@ permissions:
   pull-requests: write
 
 jobs:
-  auto-merge:
+  automerge:
+    name: Auto-merge safe updates
     runs-on: ubuntu-latest
-    if: github.actor == 'dependabot[bot]'
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
 
     steps:
       - name: Fetch Dependabot metadata
@@ -18,15 +19,26 @@ jobs:
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Auto-merge minor and patch updates
-        if: steps.metadata.outputs.update-type == 'version-update:semver-minor' || steps.metadata.outputs.update-type == 'version-update:semver-patch'
-        run: gh pr merge --auto --squash "$PR_URL"
+      # Dependabot reports a grouped PR as semver-major when any one dependency is,
+      # including transitive ones that ride along despite the group's minor/patch
+      # limit. So check each dependency: only a major on a direct one needs a human.
+      - name: Check whether the update is safe to merge
+        id: safe
         env:
-          PR_URL: ${{ github.event.pull_request.html_url }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          UPDATES: ${{ steps.metadata.outputs.updated-dependencies-json }}
+          GROUP: ${{ steps.metadata.outputs.dependency-group }}
+        run: |
+          if echo "$UPDATES" | jq -e --arg group "$GROUP" '
+            length > 0
+            and all(.[]; .updateType != "version-update:semver-major" or .dependencyType == "indirect")
+            and ($group == "bundler-minor-patch"
+                 or all(.[]; .dependencyType == "direct:development" or .dependencyType == "indirect"))
+          ' > /dev/null; then
+            echo "merge=true" >> "$GITHUB_OUTPUT"
+          fi
 
-      - name: Auto-merge major dev-dependency updates
-        if: steps.metadata.outputs.update-type == 'version-update:semver-major' && contains(steps.metadata.outputs.dependency-type, 'development')
+      - name: Enable auto-merge
+        if: steps.safe.outputs.merge == 'true'
         run: gh pr merge --auto --squash "$PR_URL"
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}

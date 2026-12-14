@@ -1,12 +1,24 @@
 version: 2
 updates:
-- package-ecosystem: bundler
-  directory: "/"
-  schedule:
-    interval: weekly
-  open-pull-requests-limit: 10
-- package-ecosystem: github-actions
-  directory: "/"
-  schedule:
-    interval: weekly
-  open-pull-requests-limit: 10
+  - package-ecosystem: bundler
+    directory: "/"
+    schedule:
+      # Daily so advisory fixes don't wait a week with CI failing.
+      interval: daily
+    # Also bump transitive gems (rack, nokogiri, ...); advisories there fail the audit.
+    allow:
+      - dependency-type: all
+    # One PR per run for all minor/patch bumps (auto-merged once CI passes); majors stay separate PRs.
+    groups:
+      bundler-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+    open-pull-requests-limit: 10
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 10
