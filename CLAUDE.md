@@ -159,11 +159,12 @@ behavior.
 
 ## Notes
 
-- Ruby 4.0.6, Rails 8.1, Postgres. Node 24.19.0 for the JS/CSS build (esbuild + sass, not
+- Ruby 4.0.10, Rails 8.1, Postgres. Node 24.20.0 for the JS/CSS build (esbuild + sass, not
   Webpacker/importmap).
 - CI (`.github/workflows/ci.yml`) runs unit specs, system specs, Brakeman, bundler-audit, and Rubocop as
   separate jobs against a real Postgres service container — match that locally before pushing.
 - Rubocop uses `rubocop-rails-omakase` as its base with a handful of project overrides in `.rubocop.yml`;
   `config/`, `db/`, `lib/`, and `bin/` are excluded from linting.
-- Dependabot PRs auto-merge for minor/patch updates and major dev-dependency updates
-  (`.github/workflows/dependabot-auto-merge.yml`).
+- Dependabot runs daily and groups bundler minor/patch bumps into one PR. That group, plus direct-development
+  and transitive updates, auto-merges once required checks pass; majors on direct dependencies and
+  `github-actions` bumps are merged by hand (`.github/workflows/dependabot-auto-merge.yml`).

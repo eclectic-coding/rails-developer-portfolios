@@ -1,4 +1,22 @@
 require "capybara/rspec"
+require "selenium-webdriver"
+require "capybara/selenium/driver"
+require "capybara/selenium/driver_specializations/chrome_driver"
+
+# Chrome 158+ rejects the origin "*" that Capybara 3.40 sends when resetting a session.
+# Clear cookies the other way instead. Remove once a Capybara release handles this.
+module ChromeSessionResetFix
+  private
+
+  def execute_cdp(cmd, params = {})
+    super
+  rescue Selenium::WebDriver::Error::InvalidArgumentError
+    raise unless cmd == "Storage.clearDataForOrigin" && params[:origin] == "*"
+
+    super("Network.clearBrowserCookies", {})
+  end
+end
+Capybara::Selenium::Driver::ChromeDriver.prepend(ChromeSessionResetFix)
 
 Capybara.register_driver :headless_chrome do |app|
   options = Selenium::WebDriver::Chrome::Options.new
