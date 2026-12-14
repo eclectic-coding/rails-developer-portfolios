@@ -13,6 +13,8 @@ hi:
     card:
       screenshot_alt: "%{name} का स्क्रीनशॉट"
       default_screenshot_alt: "डिफ़ॉल्ट पोर्टफोलियो स्क्रीनशॉट"
+    like_button:
+      like: "%{name} को पसंद करें"
     portfolio_cards:
       empty_title: "अभी तक कोई पोर्टफोलियो डेटा उपलब्ध नहीं है"
       empty_description_html: "डेटा स्वचालित रूप से प्राप्त किया जाएगा। आप यह भी चला सकते हैं: <code>rails portfolios:fetch</code>"

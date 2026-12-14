@@ -22,6 +22,7 @@
 
 class Portfolio < ApplicationRecord
   has_one_attached :site_screenshot
+  has_many :likes, dependent: :delete_all
 
   enum :screenshot_status, { pending: 0, success: 1, failed: 2 }, default: :pending
 
@@ -42,6 +43,15 @@ class Portfolio < ApplicationRecord
 
     where("name ILIKE :q OR tagline ILIKE :q", q: "%#{query}%")
   }
+
+  # Safe to repeat: the unique index turns a second like into a lookup
+  def like_by(visitor_digest)
+    likes.create_or_find_by!(visitor_digest: visitor_digest)
+  end
+
+  def unlike_by(visitor_digest)
+    likes.where(visitor_digest: visitor_digest).destroy_all
+  end
 
   # Returns sorted, unique starting letters for active portfolios
   def self.starting_letters

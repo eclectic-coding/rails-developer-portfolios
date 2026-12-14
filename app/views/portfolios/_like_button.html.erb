@@ -1,0 +1,15 @@
+<%# locals: (portfolio:, liked:) %>
+<%# z-2 lifts the button above the card's stretched-link %>
+<div id="<%= dom_id(portfolio, :like) %>" class="position-relative z-2 d-inline-block">
+  <%= button_to portfolio_like_path(portfolio),
+                method: liked ? :delete : :post,
+                id: dom_id(portfolio, :like_button),
+                class: "btn btn-sm like-button",
+                aria: { pressed: liked.to_s } do %>
+    <i class="bi <%= liked ? "bi-heart-fill text-danger" : "bi-heart" %>" aria-hidden="true"></i>
+    <span class="visually-hidden"><%= t(".like", name: portfolio.name) %></span>
+    <% if portfolio.likes_count.positive? %>
+      <span class="like-count ms-1"><%= portfolio.likes_count %></span>
+    <% end %>
+  <% end %>
+</div>

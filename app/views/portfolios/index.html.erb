@@ -10,7 +10,7 @@
   <%= render "portfolios/letter_filters", query: @query, letter: @letter %>
 
   <turbo-frame id="portfolios_cards">
-    <%= render 'portfolios/portfolio_cards', portfolios: @portfolios, letter: @letter, query: @query %>
+    <%= render 'portfolios/portfolio_cards', portfolios: @portfolios, liked_ids: @liked_ids %>
 
     <div id="infinite-scroll" data-controller="infinite-scroll">
       <div id="portfolios_stream"></div>

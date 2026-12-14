@@ -9,7 +9,9 @@ Rails.application.routes.draw do
   root to: 'portfolios#index'
 
   # Developer portfolios API endpoint - handled by PortfoliosController#index
-  resources :portfolios, only: [:index]
+  resources :portfolios, only: [:index] do
+    resource :like, only: [:create, :destroy], module: :portfolios
+  end
 
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 

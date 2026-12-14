@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_08_124831) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -42,9 +42,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_08_124831) do
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
+  create_table "likes", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.bigint "portfolio_id", null: false
+    t.datetime "updated_at", null: false
+    t.string "visitor_digest", null: false
+    t.index ["portfolio_id", "visitor_digest"], name: "index_likes_on_portfolio_id_and_visitor_digest", unique: true
+  end
+
   create_table "portfolios", force: :cascade do |t|
     t.boolean "active", default: true
     t.datetime "created_at", null: false
+    t.integer "likes_count", default: 0, null: false
     t.string "name"
     t.string "path"
     t.datetime "screenshot_attempted_at"
@@ -59,4 +68,5 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_08_124831) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "likes", "portfolios"
 end

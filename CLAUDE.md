@@ -50,11 +50,18 @@ There is no `test/` directory — this app uses RSpec exclusively, configured vi
 
 ## Architecture
 
-**Single-model domain.** The whole app revolves around `Portfolio` (`app/models/portfolio.rb`): name,
+**Small domain.** The whole app revolves around `Portfolio` (`app/models/portfolio.rb`): name,
 path (the site URL, unique), tagline, `active` flag, and screenshot tracking fields
 (`screenshot_status` enum: pending/success/failed, `screenshot_error`, `screenshot_attempted_at`,
-`screenshot_source`). There is no user model, no auth — this is a read-only public directory backed by
-one upstream data source.
+`screenshot_source`). There is no user model, no auth — this is a public directory backed by
+one upstream data source, and anonymous likes are the only thing visitors can write.
+
+**Likes**: `Like` belongs to a portfolio (counter cache `likes_count`) and stores only a digest of a random
+token kept in a signed cookie (`VisitorIdentification`), unique per portfolio. It is best effort: clearing
+cookies makes a new visitor. `Portfolios::LikesController` refuses requests without that cookie, is rate
+limited, and answers with a Turbo Stream that replaces only the button. In `_card.html.erb` the image and
+text are fragment cached (keyed by portfolio and locale) and shared by all visitors, so keep the like
+button, and anything else visitor-specific, outside that `cache` block.
 
 **Sync pipeline** (`app/services/developer_portfolios_fetcher.rb`, invoked by
 `FetchDeveloperPortfoliosJob`): fetches the upstream feed, matches entries to existing rows by `path`
@@ -63,7 +70,7 @@ creating a duplicate row), creates/updates/deactivates accordingly, and purges s
 deactivated portfolios. A single malformed feed entry (bad URL, duplicate path) is skipped and logged
 rather than aborting the whole sync — see `@skipped` in `SyncResult`. Every sync bumps a
 `portfolios_version` cache key (read by `ApplicationHelper#portfolio_starting_letters`) used to
-invalidate fragment/view caches, and emails a sync report via `AdminMailer` (recipient configured through
+invalidate the letter list, and emails a sync report via `AdminMailer` (recipient configured through
 `admin_email` in Rails credentials).
 
 **Screenshot pipeline**: `FetchDeveloperPortfoliosJob` enqueues one `GeneratePortfolioScreenshotJob` per

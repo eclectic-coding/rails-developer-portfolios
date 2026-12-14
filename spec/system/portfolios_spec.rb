@@ -64,4 +64,40 @@ RSpec.describe "Portfolios", type: :system do
       expect(find_field("q").value).to eq("")
     end
   end
+
+  describe "likes", js: true do
+    let!(:portfolio) { create(:portfolio, name: "Likeable Dev", active: true) }
+    let(:button) { "#like_button_portfolio_#{portfolio.id}" }
+
+    # Off by default in test; on here to prove Turbo sends a valid token.
+    around do |example|
+      original = ActionController::Base.allow_forgery_protection
+      ActionController::Base.allow_forgery_protection = true
+      example.run
+    ensure
+      ActionController::Base.allow_forgery_protection = original
+    end
+
+    it "likes and unlikes in place without following the card link" do
+      visit portfolios_path
+
+      find(button).click
+
+      expect(page).to have_css("#{button}[aria-pressed='true'] .like-count", text: "1")
+      expect(page.windows.size).to eq(1)
+      expect(page).to have_current_path(portfolios_path)
+
+      find(button).click
+
+      expect(page).to have_css("#{button}[aria-pressed='false']")
+      expect(page).not_to have_css("#{button} .like-count")
+      expect(portfolio.reload.likes_count).to eq(0)
+    end
+
+    it "still opens the portfolio from the rest of the card" do
+      visit portfolios_path
+
+      expect(page).to have_css(".card a.stretched-link[href='#{portfolio.path}'][target='_blank']")
+    end
+  end
 end
