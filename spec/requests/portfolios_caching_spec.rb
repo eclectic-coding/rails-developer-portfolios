@@ -18,7 +18,7 @@ RSpec.describe 'Portfolios caching', type: :request do
       expect(response.body).to include('Cached Dev')
     end
 
-    context 'when the fragment cache is warm and a screenshot is later regenerated' do
+    context 'when fragment caching is on' do
       around do |example|
         original_cache = Rails.cache
         original_perform_caching = ApplicationController.perform_caching
@@ -30,6 +30,24 @@ RSpec.describe 'Portfolios caching', type: :request do
       ensure
         Rails.cache = original_cache
         ApplicationController.perform_caching = original_perform_caching
+      end
+
+      it 'does not serve one locale the text cached for another' do
+        get '/portfolios', headers: { 'Accept-Language' => 'es' }
+        expect(response.body).to include('Captura de pantalla predeterminada del portafolio')
+
+        get '/portfolios', headers: { 'Accept-Language' => 'en' }
+        expect(response.body).to include('Default portfolio screenshot')
+      end
+
+      it 'shows a new like count and state despite the cached card' do
+        get '/portfolios'
+        post portfolio_like_path(portfolio)
+
+        get '/portfolios'
+
+        expect(response.body).to include('aria-pressed="true"')
+        expect(response.body).to match(%r{class="like-count[^"]*">1<})
       end
 
       it "reflects a portfolio's new screenshot instead of serving a stale (purged) blob URL" do

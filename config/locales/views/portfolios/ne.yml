@@ -13,6 +13,8 @@ ne:
     card:
       screenshot_alt: "%{name} को स्क्रिनसट"
       default_screenshot_alt: "पूर्वनिर्धारित पोर्टफोलियो स्क्रिनसट"
+    like_button:
+      like: "%{name} लाई मन पराउनुहोस्"
     portfolio_cards:
       empty_title: "अहिलेसम्म कुनै पोर्टफोलियो डेटा उपलब्ध छैन"
       empty_description_html: "डेटा स्वचालित रूपमा प्राप्त हुनेछ। तपाईं यो पनि चलाउन सक्नुहुन्छ: <code>rails portfolios:fetch</code>"

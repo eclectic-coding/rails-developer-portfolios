@@ -13,6 +13,8 @@ es:
     card:
       screenshot_alt: "Captura de pantalla de %{name}"
       default_screenshot_alt: "Captura de pantalla predeterminada del portafolio"
+    like_button:
+      like: "Dar me gusta a %{name}"
     portfolio_cards:
       empty_title: "Aún no hay datos de portafolios disponibles"
       empty_description_html: "Los datos se obtendrán automáticamente. También puedes ejecutar: <code>rails portfolios:fetch</code>"
